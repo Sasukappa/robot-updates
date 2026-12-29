@@ -402,7 +402,7 @@ main > div {
 
 .stop::before {
   top: 0;
-  bottom: 0;
+  bottom: -1px; /* overlaps the next piece, or scaled screens show a thin gap */
 }
 
 .stop:first-child::before {
