@@ -1,0 +1,17 @@
+{
+  "name": "robot-updates",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Wi-Fi updates for ESP32 robots that only install what a person approved in 1claw",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.9"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "demo": "node server.js --demo",
+    "test": "node --test --test-timeout=30000 \"test/*.test.js\"",
+    "test:board": "node --test --test-timeout=300000 \"test/board/*.test.js\""
+  }
+}

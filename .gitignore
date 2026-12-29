@@ -1,0 +1,7 @@
+# Your 1claw key
+.env
+
+# Compiled files and what the boards reported
+data/
+
+*.tmp
