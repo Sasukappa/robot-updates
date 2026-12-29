@@ -1,0 +1,681 @@
+/* A contest for line followers: a white board, black tape and number plates. */
+
+@font-face {
+  font-family: Barlow;
+  src: url(fonts/barlow-400.woff2) format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Barlow;
+  src: url(fonts/barlow-600.woff2) format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Barlow Condensed';
+  src: url(fonts/barlow-condensed-700.woff2) format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* The same fonts for ă, ș, ț, ő, ł and so on */
+
+@font-face {
+  font-family: Barlow;
+  src: url(fonts/barlow-400-ext.woff2) format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+100-259, U+2BC-2DD, U+300-323, U+1E80-1EF9, U+20A3-20BD, U+2113;
+}
+
+@font-face {
+  font-family: Barlow;
+  src: url(fonts/barlow-600-ext.woff2) format('woff2');
+  font-weight: 600;
+  font-display: swap;
+  unicode-range: U+100-259, U+2BC-2DD, U+300-323, U+1E80-1EF9, U+20A3-20BD, U+2113;
+}
+
+@font-face {
+  font-family: 'Barlow Condensed';
+  src: url(fonts/barlow-condensed-700-ext.woff2) format('woff2');
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+100-259, U+2BC-2DD, U+300-323, U+1E80-1EF9, U+20A3-20BD, U+2113;
+}
+
+:root {
+  --board: #f1f3ef;
+  --tape: #16181b;
+  --soft: #555b62;
+  --plate: #ffd02b;
+  --alarm: #a8231a;
+  --width: .875rem; /* of the tape */
+  --edge: clamp(1rem, 4vw, 3rem);
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  color: var(--tape);
+  background: var(--board);
+  font: 1rem/1.5 Barlow, system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3,
+.brand {
+  margin: 0;
+  font: 700 1.5rem/1.1 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  font-size: clamp(2.25rem, 7vw, 3.25rem);
+}
+
+h1:focus {
+  outline: none; /* only focused by script, so screen readers announce the page */
+}
+
+p,
+ul,
+ol,
+dl,
+dd,
+pre,
+blockquote {
+  margin: 0;
+  padding: 0;
+}
+
+p {
+  max-width: 62ch;
+  overflow-wrap: break-word;
+}
+
+a {
+  color: inherit;
+}
+
+code,
+pre {
+  font: .9375em/1.5 ui-monospace, 'DejaVu Sans Mono', Menlo, Consolas, monospace;
+}
+
+code {
+  overflow-wrap: anywhere;
+}
+
+pre {
+  padding: 1rem;
+  border: 2px solid var(--tape);
+  border-radius: 4px;
+  background: #fff;
+  font-size: .875rem;
+  overflow-x: auto;
+}
+
+:focus-visible {
+  outline: 3px solid #1a5fe0;
+  outline-offset: 3px;
+}
+
+.lead {
+  font-size: 1.125rem;
+}
+
+.quiet,
+small {
+  color: var(--soft);
+  font-size: .9375rem;
+}
+
+.problem {
+  color: var(--alarm);
+  font-weight: 600;
+}
+
+/* Buttons and fields */
+
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: .4rem 1.1rem;
+  border: 2px solid var(--tape);
+  border-radius: 4px;
+  color: var(--tape);
+  background: #fff;
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color .15s, color .15s;
+}
+
+button:hover,
+.button:hover {
+  background: var(--plate);
+}
+
+.primary {
+  color: #fff;
+  background: var(--tape);
+}
+
+.primary:hover {
+  color: var(--tape);
+}
+
+.danger {
+  border-color: var(--alarm);
+  color: var(--alarm);
+}
+
+.danger:hover {
+  color: #fff;
+  background: var(--alarm);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: progress;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+
+.field {
+  display: grid;
+  gap: .35rem;
+}
+
+label {
+  font-weight: 600;
+}
+
+input,
+textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: .55rem .75rem;
+  border: 2px solid var(--tape);
+  border-radius: 4px;
+  color: inherit;
+  background: #fff;
+  font: inherit;
+}
+
+textarea {
+  resize: vertical;
+}
+
+form {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  width: 100%;
+}
+
+form .field {
+  width: 100%;
+}
+
+/* Frame */
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem 1.5rem;
+}
+
+body > header {
+  padding: 1rem var(--edge);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: 2.75rem;
+  text-decoration: none;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem 1.25rem;
+}
+
+nav a:not(.button) {
+  padding: .6rem 0;
+  font-weight: 600;
+  text-decoration: none;
+  border-block: 4px solid transparent;
+}
+
+nav a:not(.button):hover,
+nav [aria-current]:not(.button) {
+  border-bottom-color: var(--tape);
+}
+
+.demo,
+.offline {
+  max-width: none;
+  padding: .5rem var(--edge);
+  background: var(--plate);
+  font-weight: 600;
+}
+
+.offline {
+  color: #fff;
+  background: var(--alarm);
+}
+
+.offline:empty,
+.news:empty {
+  padding: 0;
+}
+
+main {
+  padding: clamp(1rem, 3vw, 2rem) var(--edge) 6rem;
+}
+
+main > div {
+  display: grid;
+  gap: .75rem;
+  justify-items: start;
+}
+
+.narrow {
+  max-width: 44rem;
+  gap: 1.5rem;
+}
+
+.narrow > * {
+  max-width: 100%;
+}
+
+.news {
+  position: fixed;
+  z-index: 10;
+  right: 1rem;
+  bottom: 1rem;
+  left: 1rem;
+  width: fit-content;
+  padding: .85rem 1.25rem;
+  border-radius: 4px;
+  color: #fff;
+  background: var(--tape);
+  font-weight: 600;
+  view-transition-name: news; /* stays above plates that move */
+}
+
+/* The track: one line per robot, one stop per version */
+
+.lanes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
+  gap: 3.5rem var(--edge);
+  width: 100%;
+  margin-top: 1.75rem;
+}
+
+.lane {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.lane header {
+  justify-content: start;
+  align-items: baseline;
+}
+
+.lane h2 {
+  font-size: 2rem;
+}
+
+.chip {
+  padding: .05rem .5rem;
+  border: 2px solid var(--tape);
+  border-radius: 4px;
+  font-size: .875rem;
+  font-weight: 600;
+}
+
+.track {
+  --branch: 3.25rem;
+  position: relative;
+  width: 100%;
+  padding-bottom: var(--width);
+  list-style: none;
+}
+
+.stop {
+  position: relative;
+  display: grid;
+  gap: .5rem;
+  justify-items: start;
+  padding: 0 0 2.25rem calc(var(--branch) + .75rem);
+}
+
+.stop > * {
+  max-width: 100%;
+}
+
+/* Down the side, across to the version, and across once more where it starts */
+.stop::before,
+.stop::after,
+.track::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: var(--width);
+  background: var(--tape);
+}
+
+.stop::before {
+  top: 0;
+  bottom: 0;
+}
+
+.stop:first-child::before {
+  top: 1.25rem;
+}
+
+.stop::after {
+  top: 1.25rem;
+  width: var(--branch);
+  height: var(--width);
+}
+
+.track::after {
+  bottom: 0;
+  width: var(--branch);
+  height: var(--width);
+}
+
+/* No tape there yet */
+.stop:not(.approved, .steps > *)::before {
+  background: repeating-linear-gradient(var(--tape) 0 .75rem, transparent 0 1.25rem);
+}
+
+.stop:not(.approved, .steps > *)::after {
+  background: repeating-linear-gradient(90deg, var(--tape) 0 .75rem, transparent 0 1.25rem);
+}
+
+.stop h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 .75rem;
+  font-size: 3.25rem;
+  line-height: 1;
+}
+
+.stop h3 a {
+  min-width: 2.75rem;
+  text-decoration-thickness: 4px;
+  text-underline-offset: 4px;
+}
+
+.stop h3 a:not(:hover) {
+  text-decoration-color: transparent;
+}
+
+.stop h3 span {
+  font: 600 .9375rem/1.5 Barlow, system-ui, sans-serif;
+}
+
+.stop.approved:not(.newest) h3,
+.stop.approved:not(.newest) > p {
+  color: var(--soft);
+}
+
+/* Boards */
+
+.boards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  max-width: 100%;
+  margin-top: .25rem;
+  list-style: none;
+}
+
+.boards li {
+  max-width: 100%;
+}
+
+.plate {
+  display: grid;
+  justify-content: start;
+  justify-items: start;
+  min-width: 8.5rem;
+  max-width: 100%;
+  padding: .5rem .85rem .55rem;
+  text-align: left;
+  font-weight: 400;
+}
+
+.plate strong {
+  font: 700 1.5rem/1.15 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.plate span {
+  font-size: .875rem;
+  line-height: 1.4;
+}
+
+.newest .plate {
+  background: var(--plate);
+}
+
+.plate:hover {
+  color: #fff;
+  background: var(--tape);
+}
+
+.installing {
+  border-bottom-width: .5rem;
+  border-image: repeating-linear-gradient(135deg, var(--tape) 0 .5rem, var(--plate) 0 1rem) 8;
+}
+
+.note {
+  max-width: 22rem;
+  margin-top: .35rem;
+  color: var(--alarm);
+  font-size: .9375rem;
+  font-weight: 600;
+}
+
+.strays {
+  display: grid;
+  gap: .5rem;
+  width: 100%;
+  padding-top: 1.1rem;
+  background: repeating-linear-gradient(135deg, var(--tape) 0 .6rem, var(--plate) 0 1.2rem) top / 100% .6rem no-repeat;
+}
+
+/* One version */
+
+.code {
+  display: grid;
+  gap: .25rem;
+  padding: 1rem 1.25rem 1.1rem;
+  border: var(--width) solid var(--tape);
+  background: #fff;
+}
+
+.code strong {
+  font-size: clamp(2.25rem, 11vw, 4rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: .04em;
+  font-variant-numeric: slashed-zero;
+}
+
+blockquote {
+  padding-left: 1rem;
+  border-left: var(--width) solid var(--tape);
+  font-size: 1.125rem;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+dl {
+  display: grid;
+  gap: .5rem;
+}
+
+dl div {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: 0 1rem;
+}
+
+dt {
+  color: var(--soft);
+}
+
+dd {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.notice {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 2px solid var(--tape);
+  border-radius: 4px;
+  background: #fff;
+}
+
+.notice ul,
+.notice ol,
+.steps ol {
+  display: grid;
+  gap: .5rem;
+  padding-left: 1.25rem;
+}
+
+/* New version */
+
+.dropzone {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: .75rem;
+  width: 100%;
+  padding: clamp(2.5rem, 9vw, 4.5rem) 1rem;
+  border: var(--width) dashed var(--tape);
+  text-align: center;
+}
+
+.dragging .dropzone {
+  background: var(--plate);
+}
+
+/* The label is what people see and click. Keyboards reach the input itself. */
+.dropzone input {
+  position: absolute;
+  width: 1px;
+  min-height: 1px;
+  height: 1px;
+  padding: 0;
+  opacity: 0;
+}
+
+.dropzone input:focus-visible + label {
+  outline: 3px solid #1a5fe0;
+  outline-offset: 3px;
+}
+
+/* Set up */
+
+.steps .stop {
+  gap: .75rem;
+}
+
+.steps h2 {
+  padding-top: .725rem; /* level with its piece of tape */
+  font-size: 1.75rem;
+}
+
+/* One board */
+
+dialog {
+  width: min(32rem, calc(100% - 2rem));
+  padding: 1.5rem;
+  border: 2px solid var(--tape);
+  border-radius: 4px;
+  color: inherit;
+  background: var(--board);
+}
+
+dialog[open] {
+  display: grid;
+  gap: 1.25rem;
+}
+
+dialog::backdrop {
+  background: #16181bb3;
+}
+
+dialog h2 {
+  font-size: 2rem;
+}
+
+dialog h2:focus {
+  outline: none;
+}
+
+/* Only the plates move when a board changes its version */
+
+::view-transition-group(*) {
+  animation-duration: .8s;
+  animation-timing-function: cubic-bezier(.5, 0, .15, 1);
+}
+
+::view-transition-old(root) {
+  display: none;
+}
+
+::view-transition-new(root) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

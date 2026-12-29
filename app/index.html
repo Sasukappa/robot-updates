@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+  <title>Robot Updates</title>
+  <link rel="icon" href="/icon.svg">
+  <link rel="stylesheet" href="/app.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <p class="demo" hidden>Demo: the boards and 1claw are pretend. Nothing leaves this computer.</p>
+  <header>
+    <a class="brand" href="#/"><img src="/icon.svg" alt="" width="36" height="36">Robot Updates</a>
+    <nav aria-label="Pages">
+      <a href="#/">Robots</a>
+      <a href="#/setup">Set up</a>
+      <a class="button primary" href="#/new">New version</a>
+    </nav>
+  </header>
+  <p class="offline" role="alert"></p>
+  <main></main>
+  <p class="news" role="status"></p>
+  <dialog aria-labelledby="board-name"></dialog>
+</body>
+</html>
