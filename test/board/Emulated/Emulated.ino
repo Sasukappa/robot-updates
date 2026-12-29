@@ -1,7 +1,7 @@
 // The library on an emulated ESP32, which has a network cable instead of Wi-Fi.
 #include <RobotUpdates.h>
 #include "cable.h"
-#include "config.h" // written by board.test.js
+#include "config.h" // written by emulator.js
 
 RobotUpdates updates(ROBOT("test-robot", VERSION), APPROVAL_ID, SERVER);
 
